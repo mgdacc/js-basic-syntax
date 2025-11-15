@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamentos de JavaScript</title>
+    <style>
+        /* === ESTILOS GLOBALES (DARK MODE POR DEFECTO) === */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #cccccc;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .slideshow-container { position: relative; width: 90%; max-width: 960px; }
+        
+        .slide {
+            display: none;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            height: 540px; padding: 40px 60px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            flex-direction: column; justify-content: center; position: relative;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .fade { animation-name: fade; animation-duration: 0.5s; }
+        @keyframes fade { from {opacity: .4} to {opacity: 1} }
+
+        .prev, .next {
+            cursor: pointer; position: absolute; top: 50%; transform: translateY(-50%);
+            width: 50px; height: 50px; background-color: #333; color: #f1f1f1;
+            border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; font-size: 24px; transition: all 0.3s ease;
+            user-select: none; z-index: 10;
+        }
+        .prev:hover, .next:hover { background-color: #555; }
+        .prev { left: -70px; }
+        .next { right: -70px; }
+
+        .slide h1 { font-size: 3.5em; text-align: center; border-bottom: 4px solid #3498db; padding-bottom: 20px; color: #3498db; }
+        .slide h2 { font-size: 2.8em; margin: 0 0 30px; text-align: center; color: #3498db; }
+        .single-content p { font-size: 1.3em; color: #cccccc; text-align: center; margin-bottom: 20px;}
+        pre { width: 90%; max-width: 700px; margin: 0 auto; background-color: #2b2b2b; color: #f1f1f1; padding: 15px; border-radius: 5px; font-size: 1.1em; white-space: pre-wrap; border: 1px solid #444; text-align: left; }
+        .footer { position: absolute; bottom: 20px; right: 40px; font-size: 1em; color: #888; }
+
+        .subtitle { color: #e0e0e0; font-size: 2em; font-weight: bold; margin: 0 0 30px; text-align: center; }
+        .js-theme { color: #ffff3a; }
+        
+        /* === ESTILOS DEL SWITCH DE TEMA === */
+        .theme-switch-wrapper { position: fixed; top: 15px; right: 15px; z-index: 100; }
+        #theme-switch {
+            cursor: pointer; padding: 8px 12px; border-radius: 20px;
+            border: 1px solid #555; background-color: #333; color: #f1f1f1;
+            font-size: 0.9em; transition: all 0.3s ease;
+        }
+        #theme-switch:hover { background-color: #555; }
+
+        /* === ESTILOS DEL LIGHT MODE === */
+        body.light-mode { background-color: #f0f0f0; color: #333; }
+        body.light-mode .slide { background-color: #fff; border-color: #ccc; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        body.light-mode .slide h1 { color: #005A9C; border-color: #3498db; }
+        body.light-mode .slide h2 { color: #005A9C; }
+        body.light-mode .subtitle { color: #333; }
+        body.light-mode .single-content p { color: #444; }
+        body.light-mode pre { background-color: #e3e8e8; border-color: transparent; color: #1e1e1e; }
+        body.light-mode .prev, body.light-mode .next { background-color: #cccccc; color: #333; }
+        body.light-mode .prev:hover, body.light-mode .next:hover { background-color: #aaaaaa; }
+        body.light-mode #theme-switch { background-color: #fff; color: #333; border-color: #ccc; }
+        body.light-mode #theme-switch:hover { background-color: #eee; }
+
+        /* === MEDIA QUERIES === */
+        @media screen and (max-width: 768px) {
+            body { padding: 15px; }
+            .slideshow-container { width: 100%; padding-bottom: 75px; }
+            .slide { height: auto; min-height: 75vh; padding: 20px 25px; }
+            .prev, .next { top: auto; bottom: 15px; width: 45px; height: 45px; }
+            .prev { left: 50%; transform: translateX(-110%); }
+            .next { left: 50%; transform: translateX(10%); right: auto; }
+            .slide h1 { font-size: 2.2em; }
+            .slide h2 { font-size: 1.8em; }
+            .single-content p { font-size: 1.1em; }
+            pre { font-size: 0.9em; }
+            .footer { font-size: 0.8em; right: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switch-wrapper">
+        <button id="theme-switch">Light Mode</button>
+    </div>
+
+    <div class="slideshow-container">
+        
+        <!-- =============================================================== -->
+        <!-- INICIO DEL CONTENIDO DE LAS DIAPOSITIVAS -->
+        <!-- =============================================================== -->
+
+        <div class="slide fade">
+            <h1>Cheat Sheet de JavaScript</h1>
+            <div class="subtitle">Sintaxis Básica</div>
+            <div class="footer">1 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>¿Qué es JavaScript?</h2>
+            <div class="single-content">
+                <p>Es un lenguaje de programación de alto nivel, interpretado y dinámico, fundamental en el desarrollo web para crear páginas interactivas.</p>
+                <pre><code>// JavaScript hace que los sitios web cobren vida.
+// Se ejecuta directamente en el navegador del cliente.</code></pre>
+            </div>
+            <div class="footer">2 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Variables: `let`, `const`, `var`</h2>
+            <div class="single-content">
+                <p>Son contenedores para almacenar valores. `let` para variables que pueden cambiar, `const` para constantes y `var` (estilo antiguo) que es mejor evitar.</p>
+                <pre><code>// 'let' permite reasignar el valor.
+let miEdad = 25;
+miEdad = 26;
+
+// 'const' no puede ser reasignada.
+const miNombre = "Alex";
+
+// 'var' tiene un scope funcional (antiguo).
+var puntuacion = 100;</code></pre>
+            </div>
+            <div class="footer">3 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Tipos de Datos Primitivos (1/2)</h2>
+            <div class="single-content">
+                <p>Los bloques de construcción básicos de los datos en JavaScript.</p>
+                <pre><code>// String: Para texto
+let saludo = "Hola, mundo";
+
+// Number: Para números (enteros o decimales)
+let anio = 2025;
+let precio = 19.99;
+
+// Boolean: Para valores de verdadero o falso
+let esJavaScriptDivertido = true;</code></pre>
+            </div>
+            <div class="footer">4 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Tipos de Datos Primitivos (2/2)</h2>
+            <div class="single-content">
+                <p>Valores especiales para representar "nada" o "sin definir".</p>
+                <pre><code>// undefined: Una variable declarada pero sin valor asignado.
+let futuroValor;
+console.log(futuroValor); // Muestra: undefined
+
+// null: Representa la ausencia intencional de un valor.
+let sinValor = null;</code></pre>
+            </div>
+            <div class="footer">5 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>El Operador `typeof`</h2>
+            <div class="single-content">
+                <p>Nos permite inspeccionar y conocer el tipo de dato de una variable.</p>
+                <pre><code>typeof "Hola";      // "string"
+typeof 42;          // "number"
+typeof true;        // "boolean"
+typeof undefined;   // "undefined"
+typeof null;        // "object" (¡un detalle peculiar de JS!)
+typeof {};          // "object"</code></pre>
+            </div>
+            <div class="footer">6 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Comentarios</h2>
+            <div class="single-content">
+                <p>Son notas que el intérprete de JS ignora. Sirven para documentar y explicar el código a otros humanos (o a tu "yo" del futuro).</p>
+                <pre><code>// Este es un comentario de una sola línea.
+
+/*
+  Y este es un comentario
+  que puede ocupar
+  múltiples líneas.
+*/</code></pre>
+            </div>
+            <div class="footer">7 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Operadores Aritméticos</h2>
+            <div class="single-content">
+                <p>Se usan para realizar cálculos matemáticos básicos.</p>
+                <pre><code>let suma = 10 + 5;   // 15
+let resta = 10 - 5;  // 5
+let mult = 10 * 5;   // 50
+let div = 10 / 5;    // 2
+let modulo = 10 % 3; // 1 (el resto de la división)
+let exp = 2 ** 3;    // 8 (2 elevado a 3)</code></pre>
+            </div>
+            <div class="footer">8 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Operadores de Comparación</h2>
+            <div class="single-content">
+                <p>Comparan dos valores y devuelven un resultado booleano (`true` o `false`).</p>
+                <pre><code>10 > 5;     // true
+10 === 10;  // true (estrictamente igual: mismo valor y tipo)
+'5' == 5;   // true (igualdad normal: convierte tipos)
+'5' === 5;  // false (estricta: no son del mismo tipo)
+8 !== 10;   // true (estrictamente no igual)</code></pre>
+            </div>
+            <div class="footer">9 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Operadores Lógicos</h2>
+            <div class="single-content">
+                <p>Permiten combinar múltiples expresiones booleanas.</p>
+                <pre><code>// AND (&&): Ambas deben ser verdaderas
+(5 > 3) && (10 > 5); // true
+
+// OR (||): Al menos una debe ser verdadera
+(5 < 3) || (10 > 5); // true
+
+// NOT (!): Invierte el valor booleano
+!true; // false</code></pre>
+            </div>
+            <div class="footer">10 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Manipulación de Strings</h2>
+            <div class="single-content">
+                <p>Unir cadenas de texto es una operación muy común.</p>
+                <pre><code>let nombre = "Ana";
+
+// Con el operador +
+let saludoAntiguo = "Hola, " + nombre + "!";
+
+// Con Template Literals (ES6) - ¡Recomendado!
+let saludoModerno = `Hola, ${nombre}!`;
+
+console.log(saludoModerno); // "Hola, Ana!"</code></pre>
+            </div>
+            <div class="footer">11 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Control de Flujo: `if / else`</h2>
+            <div class="single-content">
+                <p>Permite ejecutar diferentes bloques de código según si una condición es verdadera o falsa.</p>
+                <pre><code>let edad = 20;
+
+if (edad >= 18) {
+  console.log("Puedes entrar.");
+} else if (edad >= 16) {
+  console.log("Puedes entrar con un adulto.");
+} else {
+  console.log("No puedes entrar.");
+}</code></pre>
+            </div>
+            <div class="footer">12 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Control de Flujo: `switch`</h2>
+            <div class="single-content">
+                <p>Es una alternativa a `if/else` cuando se evalúan múltiples casos para una misma variable.</p>
+                <pre><code>let fruta = "Manzana";
+
+switch (fruta) {
+  case "Banana":
+    console.log("Precio: $1.00");
+    break;
+  case "Manzana":
+    console.log("Precio: $1.20");
+    break;
+  default:
+    console.log("Fruta no disponible.");
+}</code></pre>
+            </div>
+            <div class="footer">13 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Funciones</h2>
+            <div class="single-content">
+                <p>Son bloques de código reutilizables diseñados para realizar una tarea específica. Se pueden "llamar" cuando se necesiten.</p>
+                <pre><code>// Declaración de la función
+function sumar(a, b) {
+  return a + b;
+}
+
+// Llamada (invocación) de la función
+let resultado = sumar(5, 7); // resultado es 12</code></pre>
+            </div>
+            <div class="footer">14 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Arrow Functions (ES6)</h2>
+            <div class="single-content">
+                <p>Una sintaxis más corta y moderna para escribir funciones, muy popular hoy en día.</p>
+                <pre><code>// Función tradicional
+const multiplicar = function(a, b) {
+  return a * b;
+};
+
+// Arrow Function (equivalente y más concisa)
+const multiplicarArrow = (a, b) => { a * b };
+
+console.log(multiplicarArrow(4, 5)); // 20</code></pre>
+            </div>
+            <div class="footer">15 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Arrays (Arreglos)</h2>
+            <div class="single-content">
+                <p>Son colecciones ordenadas de valores. Se puede acceder a cada elemento a través de su índice numérico (empezando en 0).</p>
+                <pre><code>// Creación de un array
+let colores = ["rojo", "verde", "azul"];
+
+// Acceder al segundo elemento
+console.log(colores[1]); // "verde"
+
+// Saber cuántos elementos tiene
+console.log(colores.length); // 3</code></pre>
+            </div>
+            <div class="footer">16 / 20</div>
+        </div>
+
+        <div class="slide fade">
+            <h2>Objetos</h2>
+            <div class="single-content">
+                <p>Son colecciones de datos no ordenados, almacenados como pares de `clave: valor`. Son ideales para representar entidades del mundo real.</p>
+                <pre><code>// Creación de un objeto literal
+let usuario = {
+  nombre: "Carlos",
+  edad: 30,
+  esDesarrollador: true,
+  saludar: () => "Hola!"
+};
+
+// Acceder a las propiedades
+console.log(usuario.nombre);       // "Carlos"
+console.log(usuario['edad']);      // 30</code></pre>
+            </div>
+            <div class="footer">17 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Bucles: `for`</h2>
+            <div class="single-content">
+                <p>Permite repetir un bloque de código un número específico de veces. Ideal cuando sabemos cuántas iteraciones necesitamos.</p>
+                <pre><code>// Este bucle se ejecuta 5 veces
+for (let i = 0; i < 5; i++) {
+  console.log(`El número actual es ${i}`);
+}</code></pre>
+            </div>
+            <div class="footer">18 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>Bucles: `while`</h2>
+            <div class="single-content">
+                <p>Repite un bloque de código mientras una condición especificada sea verdadera. Útil cuando no sabemos cuántas veces se repetirá.</p>
+                <pre><code>let contador = 0;
+
+while (contador < 3) {
+  console.log("Iteración " + contador);
+  contador++; // ¡Importante! Si no, sería un bucle infinito.
+}</code></pre>
+            </div>
+            <div class="footer">19 / 20</div>
+        </div>
+        
+        <div class="slide fade">
+            <h2>¡Siguientes Pasos!</h2>
+            <div class="single-content">
+                <p>¡Felicidades! Has completado los fundamentos. El siguiente paso es aprender a interactuar con la página web.</p>
+                <pre><code>// ¿Qué sigue?
+- Manipulación del DOM (cambiar HTML y CSS)
+- Manejo de Eventos (clicks, scroll, teclado)
+- JavaScript Asíncrono (Promises, async/await)
+- Explorar frameworks (React, Vue, Angular)</code></pre>
+            </div>
+            <div class="footer">20 / 20</div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- FIN DEL CONTENIDO DE LAS DIAPOSITIVAS -->
+        <!-- =============================================================== -->
+
+        <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+        <a class="next" onclick="plusSlides(1)">&#10095;</a>
+    </div>
+
+    <!-- Lógica de JavaScript -->
+    <script>
+        // --- Lógica de la presentación ---
+        let slideIndex = 1;
+        showSlides(slideIndex);
+
+        function plusSlides(n) {
+            showSlides(slideIndex += n);
+        }
+
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("slide");
+            if (n > slides.length) { slideIndex = 1 } 
+            if (n < 1) { slideIndex = slides.length }
+            
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            
+            slides[slideIndex - 1].style.display = "flex";
+        }
+
+        // --- Lógica del cambio de tema (Light/Dark Mode) ---
+        const themeSwitch = document.getElementById('theme-switch');
+        const body = document.body;
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                body.classList.add('light-mode');
+                themeSwitch.textContent = 'Dark Mode';
+            } else {
+                body.classList.remove('light-mode');
+                themeSwitch.textContent = 'Light Mode';
+            }
+        }
+
+        themeSwitch.addEventListener('click', () => {
+            let currentTheme = body.classList.contains('light-mode') ? 'light' : 'dark';
+            let newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            applyTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Dark mode por defecto
+            applyTheme(savedTheme);
+        });
+
+        // --- Lógica para navegar con flechas del teclado ---
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                plusSlides(-1);
+            } else if (event.key === 'ArrowRight') {
+                plusSlides(1);
+            }
+        });
+    </script>
+
+</body>
+</html>
